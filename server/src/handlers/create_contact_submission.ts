@@ -1,19 +1,26 @@
 
+import { db } from '../db';
+import { contactSubmissionsTable } from '../db/schema';
 import { type CreateContactSubmissionInput, type ContactSubmission } from '../schema';
 
-export async function createContactSubmission(input: CreateContactSubmissionInput): Promise<ContactSubmission> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is creating a new contact form submission and persisting it in the database.
-    // Should validate input, save to database, and return the created submission with generated ID.
-    return Promise.resolve({
-        id: Math.floor(Math.random() * 1000), // Placeholder ID
+export const createContactSubmission = async (input: CreateContactSubmissionInput): Promise<ContactSubmission> => {
+  try {
+    // Insert contact submission record
+    const result = await db.insert(contactSubmissionsTable)
+      .values({
         name: input.name,
         email: input.email,
-        company: input.company || null,
-        phone: input.phone || null,
-        message: input.message,
-        status: 'new' as const,
-        created_at: new Date(),
-        updated_at: new Date()
-    } as ContactSubmission);
-}
+        company: input.company,
+        phone: input.phone,
+        message: input.message
+        // status defaults to 'new' per schema definition
+      })
+      .returning()
+      .execute();
+
+    return result[0];
+  } catch (error) {
+    console.error('Contact submission creation failed:', error);
+    throw error;
+  }
+};

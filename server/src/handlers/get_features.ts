@@ -1,43 +1,20 @@
 
+import { db } from '../db';
+import { featuresTable } from '../db/schema';
 import { type Feature } from '../schema';
+import { eq, asc } from 'drizzle-orm';
 
-export async function getFeatures(): Promise<Feature[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all active features/value propositions from the database.
-    // Should return features ordered by sort_order where is_active=true.
-    return Promise.resolve([
-        {
-            id: 1,
-            title: "Kualitas Premium",
-            description: "Menggunakan biji kakao pilihan terbaik dengan standar internasional",
-            icon_name: "quality-badge",
-            image_url: null,
-            sort_order: 1,
-            is_active: true,
-            created_at: new Date(),
-            updated_at: new Date()
-        },
-        {
-            id: 2,
-            title: "Proses Modern",
-            description: "Teknologi pengolahan terdepan untuk hasil yang konsisten",
-            icon_name: "factory",
-            image_url: null,
-            sort_order: 2,
-            is_active: true,
-            created_at: new Date(),
-            updated_at: new Date()
-        },
-        {
-            id: 3,
-            title: "Sertifikasi Lengkap",
-            description: "Memenuhi standar HACCP, ISO, dan sertifikasi internasional lainnya",
-            icon_name: "certificate",
-            image_url: null,
-            sort_order: 3,
-            is_active: true,
-            created_at: new Date(),
-            updated_at: new Date()
-        }
-    ] as Feature[]);
-}
+export const getFeatures = async (): Promise<Feature[]> => {
+  try {
+    const results = await db.select()
+      .from(featuresTable)
+      .where(eq(featuresTable.is_active, true))
+      .orderBy(asc(featuresTable.sort_order))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch features:', error);
+    throw error;
+  }
+};

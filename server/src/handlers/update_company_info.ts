@@ -1,20 +1,52 @@
 
+import { db } from '../db';
+import { companyInfoTable } from '../db/schema';
 import { type UpdateCompanyInfoInput, type CompanyInfo } from '../schema';
+import { eq } from 'drizzle-orm';
 
-export async function updateCompanyInfo(input: UpdateCompanyInfoInput): Promise<CompanyInfo> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is updating company information in the database.
-    // Should validate input, update the record, set updated_at timestamp, and return the updated company info.
-    return Promise.resolve({
-        id: input.id,
-        company_name: input.company_name || "PT Wiratma Clan Cocoa.Tbk",
-        tagline: input.tagline || "Fondasi Rasa Cokelat Terbaik",
-        description: input.description || "Perusahaan pengolahan cokelat terkemuka yang mengubah biji kakao pilihan menjadi produk berkualitas tinggi untuk industri makanan.",
-        logo_url: input.logo_url !== undefined ? input.logo_url : "/images/company-logo.png",
-        contact_email: input.contact_email || "info@wiratmacocoa.com",
-        contact_phone: input.contact_phone !== undefined ? input.contact_phone : "+62-21-1234-5678",
-        address: input.address !== undefined ? input.address : "Jakarta, Indonesia",
-        created_at: new Date(), // Would be actual creation date from DB
-        updated_at: new Date()
-    } as CompanyInfo);
-}
+export const updateCompanyInfo = async (input: UpdateCompanyInfoInput): Promise<CompanyInfo> => {
+  try {
+    // Build update object with only provided fields
+    const updateData: any = {
+      updated_at: new Date()
+    };
+
+    if (input.company_name !== undefined) {
+      updateData.company_name = input.company_name;
+    }
+    if (input.tagline !== undefined) {
+      updateData.tagline = input.tagline;
+    }
+    if (input.description !== undefined) {
+      updateData.description = input.description;
+    }
+    if (input.logo_url !== undefined) {
+      updateData.logo_url = input.logo_url;
+    }
+    if (input.contact_email !== undefined) {
+      updateData.contact_email = input.contact_email;
+    }
+    if (input.contact_phone !== undefined) {
+      updateData.contact_phone = input.contact_phone;
+    }
+    if (input.address !== undefined) {
+      updateData.address = input.address;
+    }
+
+    // Update company info record
+    const result = await db.update(companyInfoTable)
+      .set(updateData)
+      .where(eq(companyInfoTable.id, input.id))
+      .returning()
+      .execute();
+
+    if (result.length === 0) {
+      throw new Error(`Company info with id ${input.id} not found`);
+    }
+
+    return result[0];
+  } catch (error) {
+    console.error('Company info update failed:', error);
+    throw error;
+  }
+};

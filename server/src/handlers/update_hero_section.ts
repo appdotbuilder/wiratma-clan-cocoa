@@ -1,19 +1,50 @@
 
+import { db } from '../db';
+import { heroSectionsTable } from '../db/schema';
 import { type UpdateHeroSectionInput, type HeroSection } from '../schema';
+import { eq } from 'drizzle-orm';
 
-export async function updateHeroSection(input: UpdateHeroSectionInput): Promise<HeroSection> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is updating an existing hero section in the database.
-    // Should validate input, update the record, set updated_at timestamp, and return the updated hero section.
-    return Promise.resolve({
-        id: input.id,
-        headline: input.headline || "PT Wiratma Clan Cocoa.Tbk : Fondasi Rasa Cokelat Terbaik.",
-        subheadline: input.subheadline || "Mengubah Biji Kakao Pilihan Menjadi Kualitas Tak Tertandingi untuk Industri Makanan Anda.",
-        cta_text: input.cta_text || "Jelajahi Solusi Cokelat Kami",
-        cta_link: input.cta_link || "/products",
-        background_image_url: input.background_image_url !== undefined ? input.background_image_url : "/images/hero-chocolate-bg.jpg",
-        is_active: input.is_active !== undefined ? input.is_active : true,
-        created_at: new Date(), // Would be actual creation date from DB
-        updated_at: new Date()
-    } as HeroSection);
-}
+export const updateHeroSection = async (input: UpdateHeroSectionInput): Promise<HeroSection> => {
+  try {
+    // Build update object with only provided fields
+    const updateData: any = {};
+    
+    if (input.headline !== undefined) {
+      updateData.headline = input.headline;
+    }
+    if (input.subheadline !== undefined) {
+      updateData.subheadline = input.subheadline;
+    }
+    if (input.cta_text !== undefined) {
+      updateData.cta_text = input.cta_text;
+    }
+    if (input.cta_link !== undefined) {
+      updateData.cta_link = input.cta_link;
+    }
+    if (input.background_image_url !== undefined) {
+      updateData.background_image_url = input.background_image_url;
+    }
+    if (input.is_active !== undefined) {
+      updateData.is_active = input.is_active;
+    }
+
+    // Always update the timestamp
+    updateData.updated_at = new Date();
+
+    // Update the record
+    const result = await db.update(heroSectionsTable)
+      .set(updateData)
+      .where(eq(heroSectionsTable.id, input.id))
+      .returning()
+      .execute();
+
+    if (result.length === 0) {
+      throw new Error(`Hero section with id ${input.id} not found`);
+    }
+
+    return result[0];
+  } catch (error) {
+    console.error('Hero section update failed:', error);
+    throw error;
+  }
+};
